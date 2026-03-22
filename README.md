@@ -1,17 +1,26 @@
-# Sovereign WA Reseller — Basic v1
+# Sovereign WA Reseller v1.0
 
-> "Alat Operasional Wajib Reseller Fashion Indonesia — Simpel, Aman, Praktis."
+> "Alat Operasional Wajib Reseller Fashion Indonesia — Simpel, Aman, Praktis, PROFITABLE."
 
 ## Project Overview
-- **Name**: Sovereign WA Reseller (Basic Edition)
-- **Version**: 1.0 (MVP)
-- **Goal**: Memberdayakan 5-8 juta reseller fashion Indonesia yang masih pakai pencatatan manual dengan tools digital berbasis WhatsApp
+- **Name**: Sovereign WA Reseller
+- **Version**: 1.0 (MVP — Active & Deployed)
+- **Goal**: Memberdayakan 5-8 juta reseller fashion Indonesia dengan tools digital berbasis WhatsApp
 - **Target User**: Reseller fashion Indonesia yang operasionalnya 80%+ via WhatsApp
+- **Business Model**: Freemium SaaS (Free trial 30 hari → Paid subscription Rp 29K-149K/bln)
 
 ## URLs
 - **Production**: https://sovereign-wa-reseller.pages.dev
 - **GitHub**: https://github.com/ganihypha/Sovereign-wa-reseller-kass
-- **Sandbox**: https://3000-{sandbox-id}.sandbox.novita.ai
+- **WA Bot Device**: 085643383832 (Fonnte — Connected)
+
+## Current System Status
+| Component | Status | Details |
+|-----------|--------|---------|
+| Web App | ACTIVE | sovereign-wa-reseller.pages.dev |
+| WA Bot | CONNECTED | Device 085643383832 via Fonnte |
+| Database | ACTIVE | Supabase PostgreSQL |
+| Cloudflare | DEPLOYED | All secrets configured |
 
 ## Tech Stack
 | Layer | Technology |
@@ -20,27 +29,25 @@
 | **Framework** | Hono.js (TypeScript) |
 | **Frontend** | SPA in HTML + TailwindCSS CDN |
 | **Database** | Supabase (PostgreSQL) |
-| **WA Gateway** | Fonnte API |
+| **WA Gateway** | Fonnte API (Device Token) |
 | **Auth** | PIN-based (No WA + 6 digit PIN) |
 | **Deployment** | Cloudflare Pages |
-| **CI/CD** | Manual deploy via Wrangler |
 
-## Features (Completed)
+## Features (Completed v1.0)
 
-### Layer 1 — Core Operations (MVP)
-- [x] **Auth**: Login/Register dengan No WA + PIN
-- [x] **Dashboard**: Ringkasan harian (order, revenue, pending, stok rendah)
-- [x] **Manajemen Produk**: CRUD produk + update stok cepat (+/-)
-- [x] **Pencatatan Pesanan**: Form order WA-style (Siapa, Beli Apa, Kirim Mana)
-- [x] **Status Order**: Pending > Lunas > Proses > Selesai > Batal
-- [x] **Kasir & Rekap**: Catat pembayaran, kalkulasi total + ongkir
-- [x] **Manajemen Pelanggan**: Database pelanggan + total spent tracking
-- [x] **Laporan Harian**: Omzet, keuntungan, stok habis dalam 1 layar
-- [x] **Template Chat WA**: Auto-copy Invoice, Konfirmasi Stok, Resi, Follow-Up
-- [x] **Kirim WA**: Single send + Broadcast via Fonnte API
-- [x] **WA Bot Webhook**: Auto-reply untuk order, rekap, stok, help via WA
+### Core Operations
+- [x] Auth: Login/Register dengan No WA + PIN
+- [x] Dashboard: Ringkasan harian (order, revenue, pending, stok rendah)
+- [x] Manajemen Produk: CRUD + update stok cepat (+/-)
+- [x] Pencatatan Pesanan: Form order (Siapa, Beli Apa, Kirim Mana)
+- [x] Status Order: Pending > Lunas > Proses > Selesai > Batal
+- [x] Manajemen Pelanggan: Database pelanggan + total spent tracking
+- [x] Laporan Harian: Omzet, pending, stok rendah
+- [x] Template Chat WA: Invoice, Konfirmasi Stok, Resi, Follow-Up
+- [x] Kirim WA: Single send + Broadcast via Fonnte API
+- [x] WA Bot Webhook: Auto-reply (order, rekap, stok, help)
 
-### Layer 2 — WhatsApp Bot Commands
+### WA Bot Commands
 | Command | Fungsi |
 |---------|--------|
 | `help` / `halo` / `menu` | Tampilkan menu |
@@ -55,14 +62,13 @@
 ## API Endpoints
 | Method | Path | Fungsi |
 |--------|------|--------|
+| GET | `/api/health` | Health check |
 | POST | `/api/auth/login` | Login reseller |
 | POST | `/api/auth/register` | Register reseller baru |
 | GET | `/api/products?reseller_id=` | List produk |
 | POST | `/api/products` | Tambah produk |
 | PUT | `/api/products/:id` | Update produk/stok |
 | DELETE | `/api/products/:id` | Soft delete produk |
-| GET | `/api/categories?reseller_id=` | List kategori |
-| POST | `/api/categories` | Tambah kategori |
 | GET | `/api/orders?reseller_id=&status=&date_from=&date_to=` | List order |
 | POST | `/api/orders` | Buat order baru |
 | PUT | `/api/orders/:id` | Update status order |
@@ -75,7 +81,6 @@
 | POST | `/api/wa/broadcast` | Broadcast WA |
 | POST | `/api/wa/template` | Generate template WA |
 | POST | `/api/wa/webhook` | Webhook dari Fonnte |
-| GET | `/api/health` | Health check |
 
 ## Data Architecture
 
@@ -83,86 +88,73 @@
 ```
 resellers (id, wa_number, name, pin_hash, is_active)
     |
-    ├── categories (id, reseller_id, name, emoji)
-    |
-    ├── products (id, reseller_id, category_id, name, price_buy, price_sell, stock, unit, is_active)
-    |
-    ├── customers (id, reseller_id, name, wa_number, address, total_orders, total_spent)
-    |
-    ├── orders (id, order_code, reseller_id, customer_id, customer_name, status, payment_method, total_amount, notes)
-    |   └── order_items (id, order_id, product_id, product_name, qty, price_sell)
-    |
-    ├── inventory_log (id, reseller_id, product_id, product_name, type, qty, notes)
-    |
-    └── daily_summaries (id, reseller_id, summary_date, total_orders, total_revenue, total_profit)
+    +-- categories (id, reseller_id, name, emoji)
+    +-- products (id, reseller_id, category_id, name, price_buy, price_sell, stock, unit)
+    +-- customers (id, reseller_id, name, wa_number, address, total_orders, total_spent)
+    +-- orders (id, order_code, reseller_id, customer_name, status, total_amount, notes)
+    |   +-- order_items (id, order_id, product_id, product_name, qty, price_sell)
+    +-- inventory_log (id, reseller_id, product_id, type, qty, notes)
+    +-- daily_summaries (id, reseller_id, summary_date, total_orders, total_revenue)
 ```
 
-### Data Flow
-```
-Customer WA → Fonnte Webhook → CF Worker → Parse Command → Supabase CRUD → Fonnte Reply → Customer WA
-Reseller Web → API Call → CF Worker → Supabase CRUD → JSON Response → Update UI
-```
+## Features NOT YET Implemented (Next Steps)
+- [ ] Katalog digital publik (shareable link per toko)
+- [ ] Landing page marketing
+- [ ] Freemium paywall system (Free/Starter/Business/Enterprise)
+- [ ] Payment gateway (Midtrans/Xendit/manual)
+- [ ] Referral system
+- [ ] Image upload produk (Cloudflare R2)
+- [ ] Auto follow-up engine
+- [ ] Enhanced WA Bot commands
+- [ ] Multi-admin per toko
+- [ ] Analytics dashboard pro
+- [ ] AI Smart Reply
+- [ ] Export data CSV/PDF
 
-## User Guide
+## Monetization Roadmap
+See: [ROADMAP-MONEY-MACHINE.md](docs/ROADMAP-MONEY-MACHINE.md)
 
-### Untuk Reseller (Pengguna)
-1. **Buka** https://sovereign-wa-reseller.pages.dev
-2. **Daftar** dengan Nomor WA dan Nama Toko
-3. **Tambah Produk** di tab Produk (nama, harga modal, harga jual, stok)
-4. **Catat Order** di tab Order → isi nama pembeli, pilih produk, qty, status bayar
-5. **Kirim Invoice** langsung ke WA pembeli via tab WhatsApp
-6. **Cek Laporan** di tab Laporan untuk rekap harian
+### Pricing Model
+| Tier | Harga | Fitur |
+|------|-------|-------|
+| **GRATIS** | Rp 0 (30 hari) | 20 produk, 50 order/bln, 10 WA/hari |
+| **STARTER** | Rp 29.000/bln | 100 produk, 300 order/bln, katalog basic |
+| **BUSINESS** | Rp 79.000/bln | Unlimited, broadcast, WA bot pro |
+| **ENTERPRISE** | Rp 149.000/bln | Multi-admin, AI assistant, priority |
 
-### Untuk Developer
+## Setup & Development
+
+### Quick Start
 ```bash
-# Clone & install
 git clone https://github.com/ganihypha/Sovereign-wa-reseller-kass.git
 cd Sovereign-wa-reseller-kass
 npm install
 
-# Setup env
-cp .dev.vars.example .dev.vars  # Edit with your keys
+# Setup .dev.vars with your credentials
+# SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, FONNTE_TOKEN
 
-# Development
 npm run build
-npm run dev:sandbox  # or: npx wrangler pages dev dist --ip 0.0.0.0 --port 3000
-
-# Deploy
-npm run deploy
+npx wrangler pages dev dist --ip 0.0.0.0 --port 3000
 ```
 
-## Features NOT YET Implemented
-- [ ] Katalog digital shareable (link publik per toko)
-- [ ] Image upload produk (Cloudflare R2)
-- [ ] Reminder follow-up otomatis
-- [ ] Multi-admin per toko
-- [ ] Scout AI (analisis potensi lead)
-- [ ] Closer AI (generate template closing)
-- [ ] Referral system
-- [ ] Pricing/subscription management
-- [ ] PWA offline support
-- [ ] Data export (CSV/PDF)
+### Deploy to Production
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name sovereign-wa-reseller
+```
 
-## Recommended Next Steps
-1. **Setup Fonnte Webhook**: Pointing ke `https://sovereign-wa-reseller.pages.dev/api/wa/webhook`
-2. **Katalog Publik**: Buat halaman `/catalog/:slug` yang shareable via WA
-3. **Image Upload**: Integrate Cloudflare R2 untuk foto produk
-4. **Scout AI**: Implement lead scoring berbasis order history
-5. **Referral System**: Kode referral untuk akuisisi reseller baru
+### Fonnte Webhook Setup
+1. Buka https://md.fonnte.com
+2. Pilih device > Edit
+3. Webhook URL: `https://sovereign-wa-reseller.pages.dev/api/wa/webhook`
+4. Autoread: ON
 
-## Deployment
+## Deployment Status
 - **Platform**: Cloudflare Pages
 - **Status**: ACTIVE
 - **Last Updated**: 22 Maret 2026
 - **Secrets**: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, FONNTE_TOKEN
 
-## Pricing Model (Planned)
-| Tier | Harga | Fitur |
-|------|-------|-------|
-| **Gratis** | Rp 0 (30 hari) | Max 50 produk, 100 order/bulan |
-| **Basic** | Rp 49.000/bln | Unlimited produk/order, laporan lengkap |
-| **Pro** | Rp 99.000/bln | WA Bot, katalog online, multi-admin |
-
 ---
-*Sovereign WA Reseller Basic v1 | 22 Maret 2026*
+*Sovereign WA Reseller v1.0 | 22 Maret 2026*
 *"WhatsApp is where the money talks. Automate it."*
